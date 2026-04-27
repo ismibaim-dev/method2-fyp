@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FYP Methodology — ChilliScan: Early Chilli Disease Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --bg-paper: #fbf9f3;
+    --ink: #1a1714;
+    --ink-soft: #4a4338;
+    --rule: #221d18;
+    --muted: #8a7f70;
+    --accent: #c0392b;       /* chili red */
+    --accent-deep: #8e2118;
+    --accent-soft: #f5e1dc;
+    --green: #3f6b3a;        /* leaf */
+    --green-soft: #e2ead8;
+    --gold: #b88a2c;
+    --gold-soft: #f1e6c8;
+    --blue: #2d4a73;
+    --blue-soft: #dbe3ee;
+    --plum: #5b3a5c;
+    --plum-soft: #eaddec;
+
+    --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --font-body: "Inter Tight", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(34,29,24,0.06) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 56px 56px 80px;
+    background: var(--bg-paper);
+    border-left: 1px solid rgba(34,29,24,0.08);
+    border-right: 1px solid rgba(34,29,24,0.08);
+    min-height: 100vh;
+  }
+
+  /* ---------------- Masthead ---------------- */
+  .masthead {
+    border-top: 4px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 18px 0 16px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+    gap: 24px;
+  }
+  .mast-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .mast-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.7;
+  }
+  .mast-mid { text-align: center; }
+  .mast-mid .vol {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  h1.title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin: 28px 0 8px;
+    color: var(--ink);
+  }
+  h1.title em { font-style: italic; color: var(--accent-deep); font-weight: 400; }
+
+  .subtitle {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink-soft);
+    font-size: 19px;
+    max-width: 760px;
+    margin: 0 0 22px;
+    line-height: 1.45;
+  }
+
+  .author-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 40px;
+    padding: 14px 0;
+    border-top: 1px solid rgba(34,29,24,0.15);
+    border-bottom: 1px solid rgba(34,29,24,0.15);
+    margin-bottom: 36px;
+  }
+  .author-strip dl { margin: 0; }
+  .author-strip dt {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .author-strip dd {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* ---------------- Section ---------------- */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 0 0 6px;
+  }
+  .section-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    font-weight: 600;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0;
+  }
+  .section-rule {
+    height: 1px;
+    background: var(--rule);
+    margin: 6px 0 28px;
+  }
+  .section-lead {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-soft);
+    max-width: 820px;
+    margin: 0 0 28px;
+    line-height: 1.55;
+  }
+
+  /* ---------------- Legend ---------------- */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 26px;
+    padding: 14px 18px;
+    background: rgba(34,29,24,0.03);
+    border: 1px solid rgba(34,29,24,0.1);
+    margin-bottom: 36px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+  .legend-item { display: flex; align-items: center; gap: 9px; color: var(--ink-soft); }
+  .legend-swatch {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--rule);
+    flex-shrink: 0;
+  }
+  .legend-swatch.proc  { background: var(--accent-soft); }
+  .legend-swatch.data  { background: var(--green-soft); }
+  .legend-swatch.model { background: var(--blue-soft); }
+  .legend-swatch.deploy{ background: var(--gold-soft); }
+  .legend-swatch.user  { background: var(--plum-soft); }
+  .legend-swatch.dec   {
+    background: transparent;
+    transform: rotate(45deg) scale(0.85);
+    border-color: var(--rule);
+  }
+
+  /* ---------------- Flowchart ---------------- */
+  .chart {
+    background: #fffefb;
+    border: 1px solid var(--rule);
+    padding: 36px 28px 28px;
+    position: relative;
+    box-shadow: 8px 8px 0 0 rgba(34,29,24,0.06);
+  }
+  .chart-corner {
+    position: absolute;
+    top: 8px; right: 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .chart-corner.bl { top: auto; right: auto; bottom: 8px; left: 12px; }
+
+  .swimlane {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    border-top: 1px dashed rgba(34,29,24,0.25);
+    padding: 28px 0 12px;
+  }
+  .swimlane:first-of-type { border-top: 0; padding-top: 0; }
+
+  .lane-label {
+    padding-right: 22px;
+    border-right: 1px solid rgba(34,29,24,0.15);
+  }
+  .lane-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .lane-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.15;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .lane-desc {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+
+  .lane-flow {
+    padding-left: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Step nodes */
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .step + .step { margin-top: 0; }
+
+  .step-bullet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .step-dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #fffefb;
+    border: 2px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .step-line {
+    width: 2px;
+    flex: 1;
+    background: var(--rule);
+    margin-top: 2px;
+    margin-bottom: -2px;
+  }
+  .step:last-child .step-line { display: none; }
+
+  .step-card {
+    border: 1.5px solid var(--rule);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    background: #fff;
+    position: relative;
+  }
+  .step-card.proc   { background: var(--accent-soft); }
+  .step-card.data   { background: var(--green-soft); }
+  .step-card.model  { background: var(--blue-soft); }
+  .step-card.deploy { background: var(--gold-soft); }
+  .step-card.user   { background: var(--plum-soft); }
+
+  .step-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin: 0 0 4px;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .step-tech {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    background: rgba(34,29,24,0.06);
+    padding: 1px 6px;
+    border-radius: 2px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .step-detail {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin: 0;
+    line-height: 1.5;
+  }
+  .step-detail code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    background: rgba(34,29,24,0.08);
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  /* Decision diamond */
+  .step-card.decision {
+    background: #fffefb;
+    border-style: solid;
+    border-left: 6px double var(--rule);
+  }
+  .step-card.decision .step-title::before {
+    content: "◇";
+    color: var(--accent);
+    margin-right: 6px;
+  }
+
+  .step-card.decision .branches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .branch {
+    border: 1px dashed rgba(34,29,24,0.4);
+    padding: 8px 10px;
+    background: rgba(34,29,24,0.02);
+  }
+  .branch-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .branch.yes .branch-label { color: var(--green); }
+  .branch.no  .branch-label { color: var(--accent); }
+
+  /* Phase divider arrow row */
+  .phase-bridge {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 0;
+    margin: 6px 0;
+  }
+  .phase-bridge .arrow {
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--accent);
+  }
+  .phase-bridge .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px dashed rgba(34,29,24,0.3);
+    flex: 1;
+    padding-bottom: 4px;
+  }
+
+  /* ---------------- Footer ---------------- */
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 36px;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+  }
+  .footer-grid h4 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+  .footer-grid p, .footer-grid li {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+  .footer-grid ul {
+    margin: 0;
+    padding-left: 16px;
+  }
+  .footer-grid li { margin-bottom: 4px; }
+  .footer-grid li code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: rgba(34,29,24,0.05);
+    padding: 1px 4px;
+  }
+
+  .colophon {
+    margin-top: 36px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(34,29,24,0.2);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* ---------------- Print ---------------- */
+  @media print {
+    body { background: white; }
+    .page { box-shadow: none; border: none; padding: 24px; }
+    .chart { box-shadow: none; }
+  }
+
+  @media (max-width: 820px) {
+    .page { padding: 28px 20px 56px; }
+    .masthead { grid-template-columns: 1fr; gap: 8px; }
+    .mast-meta, .mast-mid { text-align: left; }
+    .swimlane { grid-template-columns: 1fr; }
+    .lane-label {
+      padding: 0 0 10px;
+      border-right: none;
+      border-bottom: 1px solid rgba(34,29,24,0.15);
+      margin-bottom: 14px;
+    }
+    .lane-flow { padding-left: 0; }
+    .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- =============== MASTHEAD =============== -->
+  <header class="masthead">
+    <div class="mast-tag">FYP · Sem 6 · Wk 4</div>
+    <div class="mast-mid">
+      <div class="vol">Methodology Figure · v1.0</div>
+    </div>
+    <div class="mast-meta">
+      Documentation Phase<br>
+      Compiled 27 Apr 2026
+    </div>
+  </header>
+
+  <h1 class="title">From Lab to Leaf — <em>An End-to-End Methodology</em> for On-Device Chilli Disease Detection</h1>
+  <p class="subtitle">A faithful pipeline view of the ChilliScan project: how the existing trained InceptionV3 model is verified, converted to TensorFlow Lite, and deployed on mobile phone for field-side inference by farmers.</p>
+
+  <section class="author-strip">
+    <dl><dt>Student</dt><dd>Ibrahim Rusli</dd></dl>
+    <dl><dt>Supervisor</dt><dd>Ts. Dr. Mazidah Binti Tajjudin</dd></dl>
+    <dl><dt>Base Model</dt><dd>InceptionV3 (N. J. Zulkepple, 2025)</dd></dl>
+    <dl><dt>Test Accuracy</dt><dd>99.25% · 5 classes</dd></dl>
+    <dl><dt>Target Platform</dt><dd>Android · TFLite </dd></dl>
+  </section>
+
+  <!-- =============== SECTION =============== -->
+  <div class="section-head">
+    <span class="section-num">§ 01</span>
+    <h2 class="section-title">The Pipeline</h2>
+  </div>
+  <div class="section-rule"></div>
+  <p class="section-lead">Five swimlanes, one continuous flow. Each lane corresponds to a phase from the FYP Progress Hub timeline from data acquisition through field-side prediction. Decision points are diamond-marked; each step lists the concrete tooling so the figure stays auditable against the Colab notebook and the TFLite Conversion Checkpoint.</p>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><span class="legend-swatch data"></span>Data</div>
+    <div class="legend-item"><span class="legend-swatch proc"></span>Preprocessing</div>
+    <div class="legend-item"><span class="legend-swatch model"></span>Model / Training</div>
+    <div class="legend-item"><span class="legend-swatch deploy"></span>Deployment</div>
+    <div class="legend-item"><span class="legend-swatch user"></span>End User</div>
+    <div class="legend-item"><span class="legend-swatch dec"></span>Decision</div>
+  </div>
+
+  <!-- =============== CHART =============== -->
+  <article class="chart">
+    <div class="chart-corner">FIG · 01</div>
+    <div class="chart-corner bl">ChilliScan · Methodology</div>
+
+    <!-- ============ LANE 1: DATA ACQUISITION ============ -->
+    <div class="swimlane">
+      <div class="lane-label">
+        <div class="lane-num">PHASE I</div>
+        <h3 class="lane-title">Data Acquisition</h3>
+        <p class="lane-desc">Sourcing the labelled corpus and verifying class structure.</p>
+      </div>
+      <div class="lane-flow">
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">1</div><div class="step-line"></div></div>
+          <div class="step-card data">
+            <div class="step-title">Dataset Sourcing<span class="step-tech">Kaggle · 6,121 imgs</span></div>
+            <p class="step-detail">Combined <code>Chili-Dataset</code> + <code>chilli_leaf_dataset</code> from Kaggle, organised by N. J. Zulkepple into <code>Train / Validate / Test</code> splits stored on Google Drive (<code>FYP- Ibrahim Rusli/Dataset</code>).</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">2</div><div class="step-line"></div></div>
+          <div class="step-card data">
+            <div class="step-title">Class Definition<span class="step-tech">5 classes</span></div>
+            <p class="step-detail">Five disease categories enumerated alphabetically by TensorFlow's <code>image_dataset_from_directory</code>: <strong>Bacterial · Fungal · Healthy · Pests · Virus</strong>. Order is critical it must match the labels file used in deployment.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">3</div><div class="step-line"></div></div>
+          <div class="step-card data">
+            <div class="step-title">Mount &amp; Verify<span class="step-tech">jupyter lab · Colab · Drive</span></div>
+            <p class="step-detail">Mount Drive in Colab, point <code>BASE_DIR</code> at the dataset, and assert each split folder exists before any tensors are loaded.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-bridge">
+      <span class="arrow">↓</span>
+      <span class="label">Drive-resident dataset → Colab GPU runtime @ Local Folder-Resident Dataset → Jupyter Notebook  </span>
+    </div>
+
+    <!-- ============ LANE 2: PREPROCESSING ============ -->
+    <div class="swimlane">
+      <div class="lane-label">
+        <div class="lane-num">PHASE II</div>
+        <h3 class="lane-title">Preprocessing &amp; Augmentation</h3>
+        <p class="lane-desc">Shaping raw images into model-ready batches with controlled variability.</p>
+      </div>
+      <div class="lane-flow">
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">4</div><div class="step-line"></div></div>
+          <div class="step-card proc">
+            <div class="step-title">Load &amp; Resize<span class="step-tech">299×299 · batch 32</span></div>
+            <p class="step-detail">All images resized to <code>(299, 299, 3)</code>InceptionV3's native input and batched at 32. Buffered prefetch with <code>AUTOTUNE</code> overlaps disk I/O with GPU compute.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">5</div><div class="step-line"></div></div>
+          <div class="step-card proc">
+            <div class="step-title">Augmentation<span class="step-tech">Train only</span></div>
+            <p class="step-detail">Stochastic transforms applied at training time only: <code>RandomFlip(horizontal)</code>, <code>RandomRotation(0.2)</code>, <code>RandomContrast(0.2)</code>. Validation and test sets are left untouched to keep the metric honest.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">6</div><div class="step-line"></div></div>
+          <div class="step-card proc">
+            <div class="step-title">Normalisation<span class="step-tech">Rescaling</span></div>
+            <p class="step-detail"><code>Rescaling(1./255, offset=-1)</code> maps pixel values into [-1, 1], the range InceptionV3 was pre-trained on. This rescaling is part of the saved graph, so it travels with the model into TFLite.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-bridge">
+      <span class="arrow">↓</span>
+      <span class="label">Tensors ready → architecture assembly</span>
+    </div>
+
+    <!-- ============ LANE 3: MODEL ============ -->
+    <div class="swimlane">
+      <div class="lane-label">
+        <div class="lane-num">PHASE III</div>
+        <h3 class="lane-title">Model — Transfer Learning</h3>
+        <p class="lane-desc">InceptionV3 backbone, frozen-then-fine-tuned with a 5-way classifier head.</p>
+      </div>
+      <div class="lane-flow">
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">7</div><div class="step-line"></div></div>
+          <div class="step-card model">
+            <div class="step-title">Backbone Setup<span class="step-tech">InceptionV3 · ImageNet</span></div>
+            <p class="step-detail">Load InceptionV3 with ImageNet weights, <code>include_top=False</code>. Freeze all 311 base layers initially the network learns only the new head first.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">8</div><div class="step-line"></div></div>
+          <div class="step-card model">
+            <div class="step-title">Custom Classifier Head<span class="step-tech">Dense 264·264·64·5</span></div>
+            <p class="step-detail">Stacked: <code>GlobalAveragePooling2D</code> → <code>Dropout(0.2)</code> → <code>Flatten</code> → <code>Dense(264)</code> → <code>Dense(264)</code> → <code>Dense(64)</code> → <code>Dense(5, softmax)</code>. Two dropout layers regularise against the small dataset size.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">9</div><div class="step-line"></div></div>
+          <div class="step-card model">
+            <div class="step-title">Stage A Head Training<span class="step-tech">10 epochs · RMSprop 1e-4</span></div>
+            <p class="step-detail">Frozen backbone, train head only. <code>SparseCategoricalCrossentropy</code> loss; CSV logger captures per-epoch accuracy and loss for the report.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">10</div><div class="step-line"></div></div>
+          <div class="step-card model">
+            <div class="step-title">Stage B Fine-Tuning<span class="step-tech">+13 epochs · LR/10</span></div>
+            <p class="step-detail">Unfreeze layers 250 onward. Recompile with learning rate <code>1e-5</code> to nudge the upper Inception blocks without catastrophic forgetting. <code>ModelCheckpoint</code> saves best weights by <code>val_loss</code> directly to Drive and folder.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">11</div><div class="step-line"></div></div>
+          <div class="step-card model">
+            <div class="step-title">Evaluation<span class="step-tech">Test set</span></div>
+            <p class="step-detail">On the held-out test split: Accuracy <strong>99.25%</strong>, plus weighted Precision, Recall, and micro-F1. Confusion matrix exported for the IJIE paper.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">12</div><div class="step-line"></div></div>
+          <div class="step-card model">
+            <div class="step-title">Persist Model<span class="step-tech">.keras · ~85 MB</span></div>
+            <p class="step-detail"><code>model.save("final_inceptionv3_model.keras")</code> writes to Drive and folder. This file is the <em>handoff artefact</em> between the training pipeline and the deployment pipeline.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-bridge">
+      <span class="arrow">↓</span>
+      <span class="label">Trained .keras model → mobile conversion checkpoint</span>
+    </div>
+
+    <!-- ============ LANE 4: DEPLOYMENT ============ -->
+    <div class="swimlane">
+      <div class="lane-label">
+        <div class="lane-num">PHASE IV</div>
+        <h3 class="lane-title">Mobile Deployment</h3>
+        <p class="lane-desc">The core FYP contribution converting and embedding the model into mobile devices.</p>
+      </div>
+      <div class="lane-flow">
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">13</div><div class="step-line"></div></div>
+          <div class="step-card deploy">
+            <div class="step-title">Verify Saved Model<span class="step-tech">tf.keras.load_model</span></div>
+            <p class="step-detail">Reload the <code>.keras</code> file. Assert <code>input_shape == (None, 299, 299, 3)</code> and <code>output_shape[-1] == 5</code>. Refuse to convert if either fails.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">14</div><div class="step-line"></div></div>
+          <div class="step-card decision">
+            <div class="step-title">Quantise the model?</div>
+            <p class="step-detail">Latency measurement on PC informs this. Reference: Paper B reports 2,236 ms per prediction for FP32 InceptionV3 on Android likely too slow for field UX.</p>
+            <div class="branches">
+              <div class="branch no">
+                <div class="branch-label">Option A</div>
+                FP32 conversion. ~85 MB, full accuracy, slower. Use as baseline first.
+              </div>
+              <div class="branch yes">
+                <div class="branch-label">Option B</div>
+                INT8 with representative dataset. ~21–24 MB, ~25% faster, ≤0.8% accuracy loss.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">15</div><div class="step-line"></div></div>
+          <div class="step-card deploy">
+            <div class="step-title">TFLite Conversion<span class="step-tech">TFLiteConverter</span></div>
+            <p class="step-detail"><code>TFLiteConverter.from_keras_model</code> with <code>TFLITE_BUILTINS + SELECT_TF_OPS</code> (some Inception ops require Select). Output: <code>chilliscan_model.tflite</code>.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">16</div><div class="step-line"></div></div>
+          <div class="step-card deploy">
+            <div class="step-title">Local Validation<span class="step-tech">Interpreter · sample img</span></div>
+            <p class="step-detail">Run the <code>.tflite</code> on a sample test image via <code>tf.lite.Interpreter</code>. Verify predicted class &amp; confidence agree with the original Keras model catches conversion drift early.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">17</div><div class="step-line"></div></div>
+          <div class="step-card deploy">
+            <div class="step-title">Latency Benchmark<span class="step-tech">10-run mean</span></div>
+            <p class="step-detail">Warm-up + 10 timed inferences on dummy <code>(1, 299, 299, 3)</code> input. Report mean / min / max in ms. This number anchors the supervisor discussion on whether to ship FP32 or INT8.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">18</div><div class="step-line"></div></div>
+          <div class="step-card deploy">
+            <div class="step-title">Asset Packaging<span class="step-tech">labels.txt · APK assets/</span></div>
+            <p class="step-detail">Write <code>chilliscan_labels.txt</code> in alphabetical class order. Bundle <code>.tflite</code> + labels into the mobile project's <code>assets/</code>. Update <code>build.gradle</code> with <code>aaptOptions { noCompress "tflite" }</code> and the Select-TF-Ops dependency.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-bridge">
+      <span class="arrow">↓</span>
+      <span class="label">APK with embedded model → end user</span>
+    </div>
+
+    <!-- ============ LANE 5: FIELD INFERENCE ============ -->
+    <div class="swimlane">
+      <div class="lane-label">
+        <div class="lane-num">PHASE V</div>
+        <h3 class="lane-title">Field Inference &amp; Output</h3>
+        <p class="lane-desc">The farmer's interaction capture, classify, act.</p>
+      </div>
+      <div class="lane-flow">
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">19</div><div class="step-line"></div></div>
+          <div class="step-card user">
+            <div class="step-title">Image Capture<span class="step-tech">mobile camera</span></div>
+            <p class="step-detail">User photographs a chilli leaf in the field. The app accepts both live camera and gallery selection.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">20</div><div class="step-line"></div></div>
+          <div class="step-card decision">
+            <div class="step-title">Image quality condition?</div>
+            <p class="step-detail"> should we add a blur / brightness gate before inference? Field photos are noisier than the controlled training corpus.</p>
+            <div class="branches">
+              <div class="branch no">
+                <div class="branch-label">No</div>
+                Prompt user to retake avoid garbage-in.
+              </div>
+              <div class="branch yes">
+                <div class="branch-label">Yes</div>
+                Proceed to on-device inference.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">21</div><div class="step-line"></div></div>
+          <div class="step-card user">
+            <div class="step-title">On-Device Inference<span class="step-tech">TFLite Interpreter</span></div>
+            <p class="step-detail">App resizes to 299×299, normalises, and runs the embedded interpreter. Output: 5-element softmax vector.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">22</div><div class="step-line"></div></div>
+          <div class="step-card decision">
+            <div class="step-title">Confidence ≥ threshold?</div>
+            <p class="step-detail">Recommend τ = 0.70 as a starting point. Below threshold, the model abstains rather than mislead.</p>
+            <div class="branches">
+              <div class="branch no">
+                <div class="branch-label">No</div>
+                Show "please retake" message.
+              </div>
+              <div class="branch yes">
+                <div class="branch-label">Yes</div>
+                Display class + confidence + advisory note.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-bullet"><div class="step-dot">23</div><div class="step-line"></div></div>
+          <div class="step-card user">
+            <div class="step-title">Result &amp; Recommendation<span class="step-tech">UI · advisory</span></div>
+            <p class="step-detail">Render predicted class, confidence %, and a class-specific care recommendation (proposed module pending supervisor approval sourced from Jabatan Pertanian Malaysia guidelines).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </article>
+
+  <!-- =============== FOOTER NOTES =============== -->
+  <div class="footer-grid">
+    <div>
+      <h4>Open Decisions</h4>
+      <ul>
+        <li>Quantisation: FP32 vs INT8 (Decision §14)</li>
+        <li>Min mobile spec target</li>
+        <li>Confidence threshold τ value</li>
+        <li>Recommendation module scope</li>
+        <li>Image quality pre-gate inclusion</li>
+      </ul>
+    </div>
+    <div>
+</main>
+</body>
+</html>
